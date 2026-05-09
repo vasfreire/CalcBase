@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculadora de Reajuste</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container py-5">
+    <h2 class="mb-4">📊 Calculadora de Reajuste por Índice</h2>
+    <p class="text-muted small">
+        Dados oficiais consultados em tempo real na API pública do
+        <a href="https://dadosabertos.bcb.gov.br/dataset?tags=SGS" target="_blank">SGS / Banco Central do Brasil</a>
+        (IGP-M originado da FGV).
+    </p>
+
+    <form method="POST" class="card p-4 shadow-sm mb-4">
+        <div class="row mb-3">
+            <div class="col">
+                <label for="data_inicial" class="form-label">Data Inicial</label>
+                <input type="date" name="data_inicial" id="data_inicial" class="form-control" required>
+            </div>
+            <div class="col">
+                <label for="data_final" class="form-label">Data Final</label>
+                <input type="date" name="data_final" id="data_final" class="form-control" required>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="indice" class="form-label">Índice</label>
+            <select name="indice" id="indice" class="form-select" required>
+                {% for nome, info in indices.items() %}
+                    <option value="{{nome}}">{{nome}} — {{info.descricao}} ({{info.fonte}})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="valor_base" class="form-label">Valor (R$)</label>
+            <input type="text" name="valor_base" id="valor_base" class="form-control" placeholder="1000,00" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Calcular</button>
+    </form>
+
+    {% if erro %}
+    <div class="alert alert-danger">
+        <b>⚠️ Erro:</b> {{erro}}
+    </div>
+    {% endif %}
+
+    {% if resultado %}
+    <div class="alert alert-success">
+        <h5>📈 Resultado do Cálculo</h5>
+        <ul>
+            <li>Período: <b>{{resultado.dias}} dias</b> (~{{"%.2f"|format(resultado.anos)}} anos)</li>
+            <li>Índice aplicado: <b>{{resultado.indice}}</b> — {{resultado.descricao}} (fonte: {{resultado.fonte}})</li>
+            <li>Competências utilizadas: <b>{{resultado.meses}}</b> ({{resultado.primeiro_mes}} a {{resultado.ultimo_mes}})</li>
+            <li>Variação acumulada no período: <b>{{"%.4f"|format(resultado.variacao_pct)}}%</b>
+                (fator {{"%.6f"|format(resultado.fator)}})</li>
+            <li>Valor inicial: R$ {{"%.2f"|format(resultado.valor_base)}}</li>
+            <li>Valor corrigido: <b>R$ {{"%.2f"|format(resultado.valor_corrigido)}}</b></li>
+        </ul>
+    </div>
+    {% endif %}
+</body>
+</html>
